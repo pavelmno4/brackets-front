@@ -4,12 +4,13 @@
 	import CategoryHeader from '$src/lib/CategoryHeader.svelte';
 	import { type Grid } from '$src/lib/types/competition/Grid';
 	import { Gender } from '$src/lib/types/competition/Gender';
+	import { downloadFile } from '$src/lib/file/FileUtils';
 	import { Role } from '$src/lib/types/user/Role';
 	import Dendrogram from './Dendrogram.svelte';
 	import { sendRequest } from '$src/lib/util/RequestFunction';
 	import Modal from '$src/lib/Modal.svelte';
 	import Pedestal from './Pedestal.svelte';
-	import type { PageData } from './$types';
+	import type { PageData, SubmitFunction } from './$types';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/stores';
 
@@ -49,6 +50,15 @@
 	$: thirdPlaceParticipant = grid ? participantsMap.get(grid.thirdPlaceParticipantId) : undefined;
 
 	let showGenerateModal: boolean = false;
+
+	$: gridFileName = `${new Intl.DateTimeFormat('en-CA').format(competition.startDate)}_${competition.id}.zip`;
+
+	const downloadGrid: SubmitFunction = () => {
+		return async ({ update }) => {
+			await update();
+			downloadFile(gridFileName);
+		};
+	};
 </script>
 
 <nav>
@@ -68,7 +78,7 @@
 		{#if grid && ((availableForEditor && userIsEditor) || availableForAll)}
 			{#key weightCategory}
 				{#key grid}
-					<Dendrogram {grid} {participants} {user} {isMobileDevice}/>
+					<Dendrogram {grid} {participants} {user} {isMobileDevice} />
 
 					{#if userIsEditor}
 						<Pedestal
@@ -78,7 +88,12 @@
 							secondPlace={grid.secondPlaceParticipantId}
 							thirdPlace={grid.thirdPlaceParticipantId}
 						/>
-						<div class="regenerate-button-container">
+						<div class="button-container">
+							<form class="inline-form" method="POST" use:enhance={downloadGrid}>
+								<button class="download-grid-button" formaction="?/downloadGrid">
+									Скачать сетку &#8595;</button
+								>
+							</form>
 							<button class="regenerate-button" on:click={() => (showGenerateModal = true)}>
 								Перегенерировать &#8634;
 							</button>
@@ -161,15 +176,28 @@
 		text-align: center;
 	}
 
-	.regenerate-button-container {
+	.button-container {
 		display: flex;
 		width: 100%;
 		justify-content: flex-end;
 	}
 
+	.inline-form {
+		margin: 0;
+	}
+
+	.download-grid-button {
+		background-color: var(--pico-color-zinc-550);
+		border: 1px solid var(--pico-color-zinc-550);
+		margin-left: 5px;
+		margin-right: 5px;
+	}
+
 	.regenerate-button {
 		background-color: var(--pico-color-red-550);
 		border: 1px solid var(--pico-color-red-550);
+		margin-left: 5px;
+		margin-right: 5px;
 	}
 
 	.modal-footer {
