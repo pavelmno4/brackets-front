@@ -1,5 +1,6 @@
 import { GET, PATCH, POST } from "$lib/api/ApiUtils";
 import type { Grid } from "$src/lib/types/competition/Grid.js";
+import { fail } from "@sveltejs/kit";
 
 export async function load({ params, request }) {
     const searchParams: URLSearchParams = new URLSearchParams();
@@ -71,6 +72,21 @@ export const actions = {
                 thirdPlaceParticipantId: thirdPlace
             })
             .then(response => response.json());
+    },
+    downloadGrid: async ({ cookies, params }) => {
+        const user_session = cookies.get('user_session');
+
+        const response = await GET(`/competitions/${params.id}/files/grids?gender=${params.gender}&ageCategory=${params.year}&weightCategory=${params.weight}`,
+            undefined,
+            {
+                'Content-Type': 'application/json',
+                'Cookie': `user_session=${user_session}`
+            }
+        );
+
+        if (!response.ok) {
+            return fail(400, {});
+        }
     },
     generateGrid: async ({ cookies, request, params }) => {
         const user_session = cookies.get('user_session');
