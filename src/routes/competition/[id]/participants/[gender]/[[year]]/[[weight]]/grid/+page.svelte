@@ -74,7 +74,9 @@
 </nav>
 <section class="grid">
 	<article class="card">
-		<CategoryHeader {user} {genderRus} {categories} {yearRange} {weightCategory} urlSuffix="grid" />
+		{#if yearRange && weightCategory}
+			<CategoryHeader {user} {genderRus} {categories} {yearRange} {weightCategory} urlSuffix="grid" />
+		{/if}
 		{#if grid && ((availableForEditor && userIsEditor) || availableForAll)}
 			{#key weightCategory}
 				{#key grid}

@@ -122,12 +122,6 @@
 		text-decoration: underline;
 	}
 
-	.modal-footer {
-		display: flex;
-		justify-content: flex-end;
-		gap: 10px;
-	}
-
 	.forms-container {
 		display: flex;
 		gap: 1rem;
