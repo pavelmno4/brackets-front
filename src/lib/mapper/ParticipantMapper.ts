@@ -1,6 +1,8 @@
 import type { Participant } from "../types/competition/Participant";
 
-export function mapToParticipant(json: any): Participant {
+export type ParticipantDto = Omit<Participant, 'birthDate'> & { birthDate: string; };
+
+export function mapToParticipant(json: ParticipantDto): Participant {
     return {
         id: json.id,
         firstName: json.firstName,

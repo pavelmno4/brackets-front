@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { canSelectWinner, canSwap } from '$lib/util/gridRules';
 	import type { Participant } from '$src/lib/types/competition/Participant';
 	import { type Grid, type Node as GridNode } from '$src/lib/types/competition/Grid';
 	import type { User } from '$src/lib/types/user/User';
@@ -114,31 +115,42 @@
 	} | null;
 	$: selectedNodes = $nodes.filter((node) => node.selected);
 
-	function handleContextMenu({ detail: { event, node } }) {
+	function handleContextMenu({ detail: { event, node } }: CustomEvent<{ event: MouseEvent | TouchEvent; node: Node }>) {
 		event.preventDefault();
+		const point = "changedTouches" in event ? event.changedTouches[0] : event;
+		if (!point) return;
 
-		if (userIsEditor && selectedNodes.length === 2) {
+		handlePaneClick();
+		if (!userIsEditor) return;
+		if (selectedNodes.length === 2) {
+			if (!canSwap(grid, selectedNodes[0].id, selectedNodes[1].id)) {
+				notice = 'Выберите две стартовые позиции одной сетки до записи результатов.';
+				return;
+			}
 			swapNodesContextMenu = {
 				firstNodeId: selectedNodes[0].id,
 				secondNodeId: selectedNodes[1].id,
-				top: event.clientY,
-				left: event.clientX
+				top: point.clientY,
+				left: point.clientX
 			};
-		} else if (userIsEditor) {
+		} else if (canSelectWinner(grid, node.id)) {
 			selectWinnerContextMenu = {
 				id: node.id,
-				top: event.clientY,
-				left: event.clientX
+				top: point.clientY,
+				left: point.clientX
 			};
 		}
 	}
 
+	let notice = '';
 	function handlePaneClick() {
+		notice = '';
 		selectWinnerContextMenu = null;
 		swapNodesContextMenu = null;
 	}
 </script>
 
+{#if notice}<p role="status">{notice}</p>{/if}
 <div class="dendrogram-container">
 	<SvelteFlow
 		{nodes}

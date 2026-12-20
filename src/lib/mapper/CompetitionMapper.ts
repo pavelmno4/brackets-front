@@ -1,6 +1,8 @@
 import type { Competition } from "$lib/types/competition/Competition";
 
-export function mapToCompetition(json: any): Competition {
+export type CompetitionDto = Omit<Competition, 'startDate' | 'endDate'> & { startDate: string; endDate: string; };
+
+export function mapToCompetition(json: CompetitionDto): Competition {
     return {
         id: json.id,
         title: json.title,

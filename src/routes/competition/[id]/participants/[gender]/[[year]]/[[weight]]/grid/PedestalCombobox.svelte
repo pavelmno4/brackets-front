@@ -4,7 +4,7 @@
 	import '$src/app.pcss';
 
 	export let participants: Array<Participant>;
-	export let filledParticipantId: string | undefined;
+	export let filledParticipantId: string | null;
 	export let placeholder: string;
 	export let inputName: string;
 

@@ -6,6 +6,6 @@ export interface Participant {
     birthDate: Date;
     ageCategory: string;
     weightCategory: string;
-    weight: number;
+    weight: number | null;
     team: string;
 }

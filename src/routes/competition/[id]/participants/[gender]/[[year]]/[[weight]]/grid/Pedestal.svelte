@@ -1,16 +1,18 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
+	import { sendRequest } from '$lib/util/RequestFunction';
 	import type { Participant } from '$src/lib/types/competition/Participant';
 	import PedestalCombobox from './PedestalCombobox.svelte';
 
 	export let gridId: string;
 	export let participants: Array<Participant>;
-	export let firstPlace: string;
-	export let secondPlace: string;
-	export let thirdPlace: string;
+	export let firstPlace: string | null;
+	export let secondPlace: string | null;
+	export let thirdPlace: string | null;
 </script>
 
 <hr />
-<form class="pedestal" method="POST" action="?/patchPedestal">
+<form use:enhance={sendRequest} class="pedestal" method="POST" action="?/patchPedestal">
 	<input type="hidden" name="gridId" value={gridId} />
 	<!-- svelte-ignore a11y-no-redundant-roles -->
 	<fieldset role="group">

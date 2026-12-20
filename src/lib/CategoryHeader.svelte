@@ -8,7 +8,7 @@
 	export let yearRange: string;
 	export let weightCategory: string;
 	export let urlSuffix: string;
-	export let user: User;
+	export let user: User | undefined;
 
 	$: selectedWeightCategory = weightCategory;
 	$: weightCategories = categories.get(yearRange);
