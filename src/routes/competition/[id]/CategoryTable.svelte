@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { maxBy } from '$lib/util/ArrayFunction';
 	import { sendRequest } from '$src/lib/util/RequestFunction';
 	import { Gender } from '$src/lib/types/competition/Gender';
 	import type { Category } from '$lib/types/competition/Category';
@@ -15,8 +14,7 @@
 	export let gender: Gender;
 	export let categories: Array<Category>;
 	export let userIsEditor: boolean;
-	let maxWeightCategoriesCount: number = maxBy(categories, (category) => category.weights.length)
-		.weights.length;
+	$: maxWeightCategoriesCount = Math.max(0, ...categories.map(category => category.weights.length));
 	let showGenerateGridsModal: boolean;
 	let generateGridsYearRange: string;
 
@@ -101,7 +99,7 @@
 		<form method="POST" use:enhance={sendRequest}>
 			<header class="modal-header">
 				<h4>
-					Текущие турнирные сетки для {generateGridsYearRange} г.р. будут очищены. Продолжить?
+					Сетки и результаты для {generateGridsYearRange} г.р. будут заменены. Участники без веса будут удалены. Продолжить?
 				</h4>
 			</header>
 			<footer class="modal-footer">

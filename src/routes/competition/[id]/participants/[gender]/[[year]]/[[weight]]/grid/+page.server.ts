@@ -1,3 +1,4 @@
+import { medalIds } from '$lib/util/gridRules';
 import { GET, PATCH, POST } from "$lib/api/ApiUtils";
 import type { Grid } from "$src/lib/types/competition/Grid.js";
 import { fail } from "@sveltejs/kit";
@@ -57,20 +58,15 @@ export const actions = {
         const user_session = cookies.get('user_session');
         const data: FormData = await request.formData();
 
-        const firstPlace = data.get('firstPlace') !== 'undefined' ? data.get('firstPlace') : null;
-        const secondPlace = data.get('secondPlace') !== 'undefined' ? data.get('secondPlace') : null;
-        const thirdPlace = data.get('thirdPlace') !== 'undefined' ? data.get('thirdPlace') : null;
+        const places = medalIds(data);
+        if (!places) return fail(422, { message: 'Участник не может занять два призовых места.' });
 
         return await PATCH(`competitions/${params.id}/grids/${data.get('gridId')}/medalists`,
             {
                 'Content-Type': 'application/json',
                 'Cookie': `user_session=${user_session}`
             },
-            {
-                firstPlaceParticipantId: firstPlace,
-                secondPlaceParticipantId: secondPlace,
-                thirdPlaceParticipantId: thirdPlace
-            })
+            places)
             .then(response => response.json());
     },
     downloadGrid: async ({ cookies, params }) => {
@@ -88,20 +84,15 @@ export const actions = {
             return fail(400, {});
         }
     },
-    generateGrid: async ({ cookies, request, params }) => {
+    generateGrid: async ({ cookies, params }) => {
         const user_session = cookies.get('user_session');
-        const data: FormData = await request.formData();
-
+        if (!params.year || !params.weight) return fail(422, { message: 'Выберите возраст и вес.' });
         return await POST(`competitions/${params.id}/grids/single`,
             {
                 'Content-Type': 'application/json',
                 'Cookie': `user_session=${user_session}`
             },
-            {
-                gender: data.get('gender'),
-                ageCategory: data.get('yearRange'),
-                weightCategory: data.get('weightCategory')
-            })
+            { gender: params.gender, ageCategory: params.year, weightCategory: params.weight })
             .then(response => response.json());
     },
 }

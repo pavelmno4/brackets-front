@@ -30,7 +30,9 @@
 	);
 	$: yearRange = $page.params.year;
 	$: weightCategory = $page.params.weight;
-	$: participants = data.participants;
+	$: participants = data.participants as Participant[];
+	$: gridMembers = new Set(grid?.nodes.map(node => node.data?.participantId));
+	$: medalCandidates = participants.filter(person => gridMembers.has(person.id));
 	$: user = data.user;
 
 	$: participantsUrl = $page.url.toString().replace('/grid', '');
@@ -38,16 +40,16 @@
 	$: availableForEditor = grid?.show === false;
 	$: availableForAll = grid?.show === true;
 
-	let participantsMap: Map<string, Participant> = data.participants.reduce(
+	$: participantsMap = data.participants.reduce(
 		(accumulator: Map<string, Participant>, participant: Participant) => (
 			accumulator.set(participant.id, participant), accumulator
 		),
 		new Map<string, Participant>()
 	);
 
-	$: firstPlaceParticipant = grid ? participantsMap.get(grid.firstPlaceParticipantId) : undefined;
-	$: secondPlaceParticipant = grid ? participantsMap.get(grid.secondPlaceParticipantId) : undefined;
-	$: thirdPlaceParticipant = grid ? participantsMap.get(grid.thirdPlaceParticipantId) : undefined;
+	$: firstPlaceParticipant = grid?.firstPlaceParticipantId ? participantsMap.get(grid.firstPlaceParticipantId) : undefined;
+	$: secondPlaceParticipant = grid?.secondPlaceParticipantId ? participantsMap.get(grid.secondPlaceParticipantId) : undefined;
+	$: thirdPlaceParticipant = grid?.thirdPlaceParticipantId ? participantsMap.get(grid.thirdPlaceParticipantId) : undefined;
 
 	let showGenerateModal: boolean = false;
 
@@ -80,11 +82,14 @@
 		{#if grid && ((availableForEditor && userIsEditor) || availableForAll)}
 			{#key weightCategory}
 				{#key grid}
+					{#if userIsEditor}
+						<small>Изменение победителя сбросит следующие бои этой ветки. Изменение результата или перестановка очистит призовые места.</small>
+					{/if}
 					<Dendrogram {grid} {participants} {user} {isMobileDevice} />
 
 					{#if userIsEditor}
 						<Pedestal
-							{participants}
+							participants={medalCandidates}
 							gridId={grid.id}
 							firstPlace={grid.firstPlaceParticipantId}
 							secondPlace={grid.secondPlaceParticipantId}
@@ -136,7 +141,7 @@
 			{/key}
 		{:else}
 			<h5 class="message-empty">Турнирная сетка отсутствует</h5>
-			{#if userIsEditor}
+			{#if userIsEditor && yearRange && weightCategory}
 				<button on:click={() => (showGenerateModal = true)}>Сгенерировать</button>
 			{/if}
 		{/if}
@@ -147,7 +152,7 @@
 	<article class="modal">
 		<form method="POST" use:enhance={sendRequest}>
 			<header class="modal-header">
-				<h4>Текущая турнирная сетка для данной категории будет очищена. Продолжить?</h4>
+				<h4>Сетка и результаты категории будут заменены. Участники без веса будут удалены. Продолжить?</h4>
 			</header>
 			<footer class="modal-footer">
 				<input type="hidden" name="gender" value={$page.params.gender} />
