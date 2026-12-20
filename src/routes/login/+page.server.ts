@@ -1,6 +1,6 @@
-import { POST } from '$lib/api/ApiUtils';
+import { requestApi } from '$lib/api/ApiUtils';
 import { parse } from 'cookie';
-import { fail, redirect, type HttpError } from '@sveltejs/kit';
+import { fail, redirect, isHttpError } from '@sveltejs/kit';
 import { dev } from '$app/environment';
 
 export const actions = {
@@ -16,7 +16,7 @@ export const actions = {
 
 
         try {
-            await POST(`login`, { 'Content-Type': 'application/x-www-form-urlencoded' }, credentials)
+            await requestApi('login', { method: 'POST', data: credentials })
                 .then(respose => {
                     respose.headers.getSetCookie().forEach(cookie => {
                         const parsedCookie: Record<string, string> = parse(cookie)
@@ -30,9 +30,10 @@ export const actions = {
                         })
                     })
                 });
-        } catch (error: any) {
-            return fail(401, error.body)
+        } catch (cause) {
+            if (!isHttpError(cause)) throw cause;
+            return fail(cause.status, { message: cause.status === 401 ? 'Неверный логин или пароль.' : cause.body.message });
         }
-        redirect(301, '/upcoming')
+        redirect(303, '/upcoming')
     }
 }

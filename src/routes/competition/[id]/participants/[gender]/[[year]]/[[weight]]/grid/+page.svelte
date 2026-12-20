@@ -56,9 +56,9 @@
 	$: gridFileName = `${new Intl.DateTimeFormat('en-CA').format(competition.startDate)}_${competition.id}.zip`;
 
 	const downloadGrid: SubmitFunction = () => {
-		return async ({ update }) => {
+		return async ({ update, result }) => {
 			await update();
-			downloadFile(gridFileName);
+			if (result.type === 'success') downloadFile(gridFileName);
 		};
 	};
 </script>

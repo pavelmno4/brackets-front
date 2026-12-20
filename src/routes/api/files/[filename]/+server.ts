@@ -20,6 +20,8 @@ export const GET: RequestHandler = async ({ params }) => {
         throw error(400, 'Filename is required');
     }
 
+    if (!env.FILES_BASE_DIR) error(500, 'Каталог архивов не настроен.');
+
     try {
         if (filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
             throw error(400, 'Invalid filename');

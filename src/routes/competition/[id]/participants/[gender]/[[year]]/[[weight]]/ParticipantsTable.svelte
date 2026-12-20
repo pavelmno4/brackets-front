@@ -6,7 +6,7 @@
 	import Modal from '$lib/Modal.svelte';
 	import EditParticipant from './EditParticipant.svelte';
 
-	export let user: User;
+	export let user: User | undefined;
 	export let genderRus: string;
 	export let categories: Map<string, Array<string>>;
 	export let yearRange: string;
