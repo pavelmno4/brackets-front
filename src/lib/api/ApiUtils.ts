@@ -1,55 +1,33 @@
-import { error } from "@sveltejs/kit";
 import { env } from '$env/dynamic/private';
+import { error, fail, isHttpError, type Cookies } from '@sveltejs/kit';
+import { buildRequest, errorMessage } from './http';
 
-type RequestOptions = {
-    method: string,
-    path: string,
-    params: URLSearchParams | undefined,
-    headers: any,
-    data: any
+type Options = NonNullable<Parameters<typeof buildRequest>[2]>;
+
+export async function requestApi(path: string, options: Options = {}) {
+	if (!env.BACKEND_BASE_URL) error(500, 'Адрес сервера не настроен.');
+	const request = buildRequest(env.BACKEND_BASE_URL, path, options);
+	const response = await fetch(request).catch(() => error(502, 'Нет связи с сервером.'));
+	if (!response.ok) error(response.status, await errorMessage(response));
+	return response;
 }
 
-async function send(requestOptions: RequestOptions) {
-    const url = new URL(`${env.BACKEND_BASE_URL}/${requestOptions.path}`);
-    requestOptions.params?.forEach((value, parameter) => url.searchParams.set(parameter, value));
-
-    const opts: any = {
-        method: requestOptions.method,
-        headers: requestOptions.headers
-    };
-
-    if (requestOptions.data && opts.headers['Content-Type'] === 'application/json') {
-        opts.body = JSON.stringify(requestOptions.data);
-    } else if (requestOptions.data && opts.headers['Content-Type'] === 'application/x-www-form-urlencoded') {
-        opts.body = requestOptions.data.toString();
-    }
-
-    return fetch(url.href, opts)
-        .then(response => {
-            if (response.ok) {
-                return response
-            }
-            throw error(response.status)
-        });
+export async function getJson<T>(
+	path: string,
+	query?: URLSearchParams,
+	session?: string
+): Promise<T> {
+	const response = await requestApi(path, { query, session });
+	return response.json().catch(() => error(502, 'Некорректный ответ сервера.'));
 }
 
-
-export async function GET(path: string, params: URLSearchParams | undefined = undefined, headers: any = {}): Promise<Response> {
-    return send({ method: 'GET', path: path, params: params, headers: headers, data: undefined });
-}
-
-export async function POST(path: string, headers: any = { 'Content-Type': 'application/json' }, data: any): Promise<Response> {
-    return send({ method: 'POST', path: path, params: undefined, headers: headers, data: data });
-}
-
-export async function PATCH(path: string, headers: any = {}, data: any): Promise<Response> {
-    return send({ method: 'PATCH', path: path, params: undefined, headers: headers, data: data });
-}
-
-export async function PUT(path: string, data: any): Promise<Response> {
-    return send({ method: 'PUT', path: path, params: undefined, headers: {}, data: data });
-}
-
-export async function DELETE(path: string, headers: any = {}): Promise<Response> {
-    return send({ method: 'DELETE', path: path, params: undefined, headers: headers, data: undefined });
+// Actions refresh their page through SvelteKit. A 204 or a text response needs no JSON parsing.
+export async function submitApi(path: string, cookies: Cookies, options: Options) {
+	try {
+		await requestApi(path, { ...options, session: cookies.get('user_session') });
+		return { success: true };
+	} catch (cause) {
+		if (isHttpError(cause)) return fail(cause.status, { message: cause.body.message });
+		throw cause;
+	}
 }

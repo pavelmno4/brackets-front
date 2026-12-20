@@ -21,9 +21,9 @@
 		competition.stage === Stage.COMPLETED || (competition.stage === Stage.RUNNING && !userIsEditor);
 
 	const downloadGrids: SubmitFunction = () => {
-		return async ({ update }) => {
+		return async ({ update, result }) => {
 			await update();
-			downloadFile(gridsFileName)
+			if (result.type === 'success') downloadFile(gridsFileName)
 		};
 	};
 </script>
@@ -65,14 +65,14 @@
 							</button>
 						</form>
 						<form class="inline-form" method="POST">
-							<button class="button-confirm" disabled={closedToUse} formaction="?/startCompetition">
+							<button class="button-confirm" disabled={competition.stage !== Stage.REGISTRATION} formaction="?/startCompetition">
 								Начать турнир
 							</button>
 						</form>
 						<form class="inline-form" method="POST">
 							<button
 								class="button-cancel"
-								disabled={closedToUse}
+								disabled={competition.stage !== Stage.RUNNING}
 								formaction="?/completeCompetition"
 							>
 								Завершить турнир

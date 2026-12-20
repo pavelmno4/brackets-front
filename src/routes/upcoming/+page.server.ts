@@ -1,10 +1,7 @@
-import { GET } from "$lib/api/ApiUtils"
-import { mapToCompetition } from "$lib/mapper/CompetitionMapper"
+import { getJson } from '$lib/api/ApiUtils';
+import { mapToCompetition, type CompetitionDto } from '$lib/mapper/CompetitionMapper';
 
 export async function load() {
-    const jsonResponse = await GET('competitions/upcoming').then(response => response.json())
-    const competitions = jsonResponse.map((response: any) => mapToCompetition(response))
-    return {
-        competitions: competitions
-    };
+	const items = await getJson<CompetitionDto[]>('competitions/upcoming');
+	return { competitions: items.map(mapToCompetition) };
 }

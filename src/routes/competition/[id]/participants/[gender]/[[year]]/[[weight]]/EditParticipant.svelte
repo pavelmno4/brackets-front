@@ -10,7 +10,7 @@
 	export let team: string | undefined;
 	export let ageCategory: string | undefined;
 	export let weightCategory: string | undefined;
-	export let weight: number | undefined;
+	export let weight: number | null | undefined;
 	export let categories: Map<string, Array<string>>;
 	export let closeModal: () => void;
 

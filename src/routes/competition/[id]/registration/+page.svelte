@@ -62,9 +62,9 @@
 	let showModal: boolean = false;
 
 	const submit: SubmitFunction = () => {
-		return async ({ update }) => {
+		return async ({ update, result }) => {
 			await update();
-			showModal = true;
+			showModal = result.type === 'success';
 		};
 	};
 </script>
@@ -204,7 +204,7 @@
 			/>
 
 			<label for="text">Команда</label>
-			<Combobox.Root items={filteredTeams} bind:inputValue bind:touchedInput>
+			<Combobox.Root items={filteredTeams.map(value => ({ value, label: value }))} bind:inputValue bind:touchedInput>
 				<Combobox.Input
 					class="combobox-input"
 					placeholder="Выберите или введите команду"

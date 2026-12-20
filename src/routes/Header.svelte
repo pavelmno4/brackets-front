@@ -4,7 +4,7 @@
 
 	let activeTab: string = 'upcoming';
 
-	export let user: User;
+	export let user: User | undefined;
 </script>
 
 <header class="container">

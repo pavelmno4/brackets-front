@@ -8,7 +8,7 @@
 	import EditParticipant from './EditParticipant.svelte';
 	import { sendRequest } from '$src/lib/util/RequestFunction';
 
-	export let user: User;
+	export let user: User | undefined;
 	export let genderRus: string;
 	export let categories: Map<string, Array<string>>;
 	export let participants: Array<Participant>;
