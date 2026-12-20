@@ -114,21 +114,23 @@
 	} | null;
 	$: selectedNodes = $nodes.filter((node) => node.selected);
 
-	function handleContextMenu({ detail: { event, node } }) {
+	function handleContextMenu({ detail: { event, node } }: CustomEvent<{ event: MouseEvent | TouchEvent; node: Node }>) {
 		event.preventDefault();
+		const point = "changedTouches" in event ? event.changedTouches[0] : event;
+		if (!point) return;
 
 		if (userIsEditor && selectedNodes.length === 2) {
 			swapNodesContextMenu = {
 				firstNodeId: selectedNodes[0].id,
 				secondNodeId: selectedNodes[1].id,
-				top: event.clientY,
-				left: event.clientX
+				top: point.clientY,
+				left: point.clientX
 			};
 		} else if (userIsEditor) {
 			selectWinnerContextMenu = {
 				id: node.id,
-				top: event.clientY,
-				left: event.clientX
+				top: point.clientY,
+				left: point.clientX
 			};
 		}
 	}

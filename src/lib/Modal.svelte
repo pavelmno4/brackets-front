@@ -12,7 +12,6 @@
 <dialog
     bind:this={dialog}
     on:close={() => (showModal = false)}
-    autofocus
 >
     <slot { closeModal } />
 </dialog>

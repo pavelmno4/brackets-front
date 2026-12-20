@@ -32,9 +32,7 @@
 			)
 		]
 	]);
-	$: ageCategories = categoriesMap.get(selectedGender)?.keys() satisfies
-		| MapIterator<string>
-		| undefined;
+	$: ageCategories = categoriesMap.get(selectedGender)?.keys();
 	$: weightCategories = categoriesMap.get(selectedGender)?.get(selectedAgeCategory) satisfies
 		| Array<string>
 		| undefined;
