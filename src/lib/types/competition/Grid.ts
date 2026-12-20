@@ -7,9 +7,9 @@ export interface Grid {
     weightCategory: string;
     nodes: Array<Node>;
     edges: Array<Edge>;
-    firstPlaceParticipantId: string;
-    secondPlaceParticipantId: string;
-    thirdPlaceParticipantId: string;
+    firstPlaceParticipantId: string | null;
+    secondPlaceParticipantId: string | null;
+    thirdPlaceParticipantId: string | null;
     show: boolean;
 }
 
@@ -18,7 +18,7 @@ export interface Node {
     data: {
         participantId: string;
         winner: boolean;
-    } | undefined;
+    } | null;
 }
 
 export interface Edge {

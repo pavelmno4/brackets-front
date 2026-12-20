@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { canSelectWinner, canSwap } from '$lib/util/gridRules';
 	import type { Participant } from '$src/lib/types/competition/Participant';
 	import { type Grid, type Node as GridNode } from '$src/lib/types/competition/Grid';
 	import type { User } from '$src/lib/types/user/User';
@@ -119,14 +120,20 @@
 		const point = "changedTouches" in event ? event.changedTouches[0] : event;
 		if (!point) return;
 
-		if (userIsEditor && selectedNodes.length === 2) {
+		handlePaneClick();
+		if (!userIsEditor) return;
+		if (selectedNodes.length === 2) {
+			if (!canSwap(grid, selectedNodes[0].id, selectedNodes[1].id)) {
+				notice = 'Выберите две стартовые позиции одной сетки до записи результатов.';
+				return;
+			}
 			swapNodesContextMenu = {
 				firstNodeId: selectedNodes[0].id,
 				secondNodeId: selectedNodes[1].id,
 				top: point.clientY,
 				left: point.clientX
 			};
-		} else if (userIsEditor) {
+		} else if (canSelectWinner(grid, node.id)) {
 			selectWinnerContextMenu = {
 				id: node.id,
 				top: point.clientY,
@@ -135,12 +142,15 @@
 		}
 	}
 
+	let notice = '';
 	function handlePaneClick() {
+		notice = '';
 		selectWinnerContextMenu = null;
 		swapNodesContextMenu = null;
 	}
 </script>
 
+{#if notice}<p role="status">{notice}</p>{/if}
 <div class="dendrogram-container">
 	<SvelteFlow
 		{nodes}
